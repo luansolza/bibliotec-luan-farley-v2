@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorias - BiblioTec</title>
+</head>
+<body>
+
+<h1>Categorias do BiblioTec</h1>
+
+<p th:if="${mensagem}"
+   th:text="${mensagem}">
+    Mensagem
+</p>
+
+<a th:href="@{/categorias/nova}">
+    Nova categoria
+</a>
+
+<p th:if="${#lists.isEmpty(categorias)}">
+    Nenhuma categoria cadastrada.
+</p>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Nome</th>
+        <th>Descrição</th>
+        <th>Ações</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="categoria : ${categorias}">
+        <td th:text="${categoria.id}"></td>
+        <td th:text="${categoria.nome}"></td>
+        <td th:text="${categoria.descricao}"></td>
+
+        <td>
+            <a th:href="@{/categorias/{id}/editar(id=${categoria.id})}">
+                Editar
+            </a>
+
+            <form method="post"
+                  class="excluir"
+                  th:action="@{/categorias/{id}/excluir(id=${categoria.id})}"
+                  th:data-nome="${categoria.nome}"
+                  style="display: inline;">
+
+                <button type="submit">Excluir</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<script>
+    document.querySelectorAll('form.excluir')
+        .forEach(function (formulario) {
+
+            formulario.addEventListener('submit', function (evento) {
+                var nome = formulario.dataset.nome;
+
+                if (!confirm('Deseja excluir a categoria "' + nome + '"?')) {
+                    evento.preventDefault();
+                }
+            });
+
+        });
+</script>
+
+</body>
+</html>
