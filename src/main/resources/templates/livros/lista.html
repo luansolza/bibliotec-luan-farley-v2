@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: cabeca('Livros')}"></head>
+
+<body>
+
+<nav th:replace="~{fragments/layout :: menu('livros')}"></nav>
+
+<main class="container">
+
+    <h1>Livros da biblioteca</h1>
+
+    <div th:if="${mensagem}" class="mensagem">
+        <p th:text="${mensagem}"></p>
+    </div>
+
+    <form th:action="@{/livros}" method="get">
+        <label for="titulo">Buscar livro por título:</label>
+        <input type="text"
+               id="titulo"
+               name="titulo"
+               placeholder="Digite o título do livro"
+               th:value="${titulo}">
+
+        <button type="submit">Buscar</button>
+        <a th:href="@{/livros}">Limpar</a>
+    </form>
+
+    <p>
+        <a th:href="@{/livros/novo}">Cadastrar novo livro</a>
+    </p>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Título</th>
+            <th>Autor</th>
+            <th>ISBN</th>
+            <th>Ano</th>
+            <th>Categoria</th>
+            <th>Quantidade</th>
+            <th>Disponíveis</th>
+            <th>Ações</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:if="${#lists.isEmpty(livros)}">
+            <td colspan="8">Nenhum livro cadastrado.</td>
+        </tr>
+
+        <tr th:each="livro : ${livros}">
+            <td th:text="${livro.titulo}"></td>
+            <td th:text="${livro.autor}"></td>
+            <td th:text="${livro.isbn}"></td>
+            <td th:text="${livro.anoPublicacao}"></td>
+            <td th:text="${livro.categoria.nome}"></td>
+            <td th:text="${livro.quantidadeTotal}"></td>
+            <td th:text="${livro.quantidadeDisponivel}"></td>
+
+            <td>
+                <a th:href="@{/livros/editar/{id}(id=${livro.id})}">
+                    Editar
+                </a>
+
+                <form th:action="@{/livros/{id}/excluir(id=${livro.id})}"
+                      method="post"
+                      style="display: inline;"
+                      onsubmit="return confirm('Tem certeza que deseja excluir este livro?');">
+
+                    <button type="submit">Excluir</button>
+                </form>
+            </td>
+        </tr>
+
+        </tbody>
+    </table>
+
+</main>
+
+</body>
+</html>

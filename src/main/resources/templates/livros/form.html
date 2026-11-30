@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: cabeca('Livros')}"></head>
+
+<body>
+
+<nav th:replace="~{fragments/layout :: menu('livros')}"></nav>
+
+<main class="container">
+
+    <h1 th:text="${livro.id == null ? 'Novo Livro' : 'Editar Livro'}">
+        Novo Livro
+    </h1>
+
+    <form th:action="@{/livros}" th:object="${livro}" method="post">
+
+        <label>Título:</label>
+        <input type="text" th:field="*{titulo}">
+        <p th:errors="*{titulo}"></p>
+
+        <label>Autor:</label>
+        <input type="text" th:field="*{autor}">
+        <p th:errors="*{autor}"></p>
+
+        <label>ISBN:</label>
+        <input type="text" th:field="*{isbn}">
+        <p th:errors="*{isbn}"></p>
+
+        <label>Ano de publicação:</label>
+        <input type="number" th:field="*{anoPublicacao}">
+        <p th:errors="*{anoPublicacao}"></p>
+
+        <label>Quantidade total:</label>
+        <input type="number" th:field="*{quantidadeTotal}">
+        <p th:errors="*{quantidadeTotal}"></p>
+
+        <label>Categoria:</label>
+        <select th:field="*{categoria.id}">
+            <option value="">Selecione...</option>
+            <option th:each="c : ${categorias}"
+                    th:value="${c.id}"
+                    th:text="${c.nome}">
+            </option>
+        </select>
+        <p th:errors="*{categoria.id}"></p>
+
+        <button type="submit">Salvar</button>
+
+        <a th:href="@{/livros}">Voltar</a>
+
+    </form>
+
+</main>
+
+</body>
+</html>
