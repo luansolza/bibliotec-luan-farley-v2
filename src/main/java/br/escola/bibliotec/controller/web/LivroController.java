@@ -1,5 +1,7 @@
+
 package br.escola.bibliotec.controller.web;
 
+import br.escola.bibliotec.exception.RegraNegocioException;
 import br.escola.bibliotec.model.Livro;
 import br.escola.bibliotec.service.CategoriaService;
 import br.escola.bibliotec.service.LivroService;
@@ -9,6 +11,8 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/livros")
@@ -37,19 +41,20 @@ public class LivroController {
         return formulario(model);
     }
 
-    @GetMapping("/editar/{id}")
+    @GetMapping("/{id}/editar")
     public String editar(@PathVariable Long id, Model model) {
-        model.addAttribute("livro",
-                livroService.listarTodos().stream()
-                        .filter(l -> l.getId().equals(id))
-                        .findFirst().orElseThrow());
+        Optional<Livro> livro = livroService.buscarPorId(id);
 
+        if (livro.isEmpty()) {
+            return "redirect:/livros";
+        }
+
+        model.addAttribute("livro", livro.get());
         return formulario(model);
     }
 
     private String formulario(Model model) {
-        model.addAttribute("categorias",
-                categoriaService.listarTodas());
+        model.addAttribute("categorias", categoriaService.listarTodas());
         return "livros/form";
     }
 
@@ -61,24 +66,40 @@ public class LivroController {
 
         if (livro.getCategoria() == null ||
                 livro.getCategoria().getId() == null) {
-            resultado.rejectValue("categoria.id",
+            resultado.rejectValue(
+                    "categoria.id",
                     "categoria.obrigatoria",
-                    "Escolha uma categoria");
+                    "Escolha uma categoria"
+            );
         }
 
         if (livroService.isbnJaExiste(livro)) {
-            resultado.rejectValue("isbn", "isbn.duplicado",
-                    "Este ISBN já está cadastrado");
+            resultado.rejectValue(
+                    "isbn",
+                    "isbn.duplicado",
+                    "Este ISBN já está cadastrado"
+            );
         }
 
         if (resultado.hasErrors()) {
             return formulario(model);
         }
 
-        livroService.salvar(livro);
+        try {
+            livroService.salvar(livro);
+        } catch (RegraNegocioException ex) {
+            resultado.rejectValue(
+                    "quantidadeTotal",
+                    "quantidade.insuficiente",
+                    ex.getMessage()
+            );
+            return formulario(model);
+        }
 
-        redirectAttributes.addFlashAttribute("mensagem",
-                "Livro salvo com sucesso!");
+        redirectAttributes.addFlashAttribute(
+                "mensagem",
+                "Livro salvo com sucesso!"
+        );
 
         return "redirect:/livros";
     }
@@ -87,10 +108,20 @@ public class LivroController {
     public String excluir(@PathVariable Long id,
                           RedirectAttributes redirectAttributes) {
 
-        livroService.excluir(id);
+        try {
+            livroService.excluir(id);
 
-        redirectAttributes.addFlashAttribute("mensagem",
-                "Livro excluído com sucesso!");
+            redirectAttributes.addFlashAttribute(
+                    "mensagem",
+                    "Livro excluído com sucesso!"
+            );
+
+        } catch (RegraNegocioException ex) {
+            redirectAttributes.addFlashAttribute(
+                    "erro",
+                    ex.getMessage()
+            );
+        }
 
         return "redirect:/livros";
     }

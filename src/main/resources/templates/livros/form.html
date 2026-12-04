@@ -16,6 +16,9 @@
 
     <form th:action="@{/livros}" th:object="${livro}" method="post">
 
+        <!-- Envia o ID do livro durante a edição -->
+        <input type="hidden" th:field="*{id}">
+
         <label>Título:</label>
         <input type="text" th:field="*{titulo}">
         <p th:errors="*{titulo}"></p>

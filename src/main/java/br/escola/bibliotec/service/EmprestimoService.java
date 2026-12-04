@@ -37,6 +37,19 @@ public class EmprestimoService {
         return emprestimoRepository.findAllByOrderByDataEmprestimoDescIdDesc();
     }
 
+    public List<Emprestimo> listarAtrasados() {
+        return emprestimoRepository.buscarAtrasados(
+                StatusEmprestimo.ATIVO,
+                LocalDate.now()
+        );
+    }
+
+    public List<Emprestimo> listarPorStatus(StatusEmprestimo status) {
+        return emprestimoRepository.findByStatusOrderByDataEmprestimoDescIdDesc(
+                status
+        );
+    }
+
     @Transactional
     public void emprestar(Long livroId, Long leitorId) {
 

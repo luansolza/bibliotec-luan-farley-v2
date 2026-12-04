@@ -33,8 +33,6 @@ public class Emprestimo {
     @Column(nullable = false, length = 12)
     private StatusEmprestimo status;
 
-    // Getters e Setters
-
     public Long getId() {
         return id;
     }
@@ -89,5 +87,11 @@ public class Emprestimo {
 
     public void setStatus(StatusEmprestimo status) {
         this.status = status;
+    }
+
+    public boolean isAtrasado() {
+        return status == StatusEmprestimo.ATIVO
+                && dataPrevistaDevolucao != null
+                && dataPrevistaDevolucao.isBefore(LocalDate.now());
     }
 }

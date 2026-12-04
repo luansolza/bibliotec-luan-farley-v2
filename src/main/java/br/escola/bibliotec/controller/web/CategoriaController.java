@@ -1,5 +1,5 @@
 
-package br.escola.bibliotec.controller;
+package br.escola.bibliotec.controller.web;
 
 import br.escola.bibliotec.model.Categoria;
 import br.escola.bibliotec.service.CategoriaService;
@@ -33,7 +33,7 @@ public class CategoriaController {
         return "categorias/form";
     }
 
-    @GetMapping("/editar/{id}")
+    @GetMapping({"/editar/{id}", "/{id}/editar"})
     public String editar(@PathVariable Long id, Model model) {
         model.addAttribute("categoria",
                 categoriaService.buscarPorId(id).orElseThrow());
@@ -47,8 +47,11 @@ public class CategoriaController {
             RedirectAttributes redirectAttributes) {
 
         if (categoriaService.nomeJaExiste(categoria)) {
-            resultado.rejectValue("nome", "nome.duplicado",
-                    "Já existe uma categoria com esse nome.");
+            resultado.rejectValue(
+                    "nome",
+                    "nome.duplicado",
+                    "Já existe uma categoria com esse nome."
+            );
         }
 
         if (resultado.hasErrors()) {
@@ -63,8 +66,10 @@ public class CategoriaController {
 
         categoriaService.salvar(categoria);
 
-        redirectAttributes.addFlashAttribute("mensagem",
-                "Categoria salva com sucesso!");
+        redirectAttributes.addFlashAttribute(
+                "mensagem",
+                "Categoria salva com sucesso!"
+        );
 
         return "redirect:/categorias";
     }
@@ -76,8 +81,10 @@ public class CategoriaController {
 
         categoriaService.excluir(id);
 
-        redirectAttributes.addFlashAttribute("mensagem",
-                "Categoria excluída com sucesso!");
+        redirectAttributes.addFlashAttribute(
+                "mensagem",
+                "Categoria excluída com sucesso!"
+        );
 
         return "redirect:/categorias";
     }

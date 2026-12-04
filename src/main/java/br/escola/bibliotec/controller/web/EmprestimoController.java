@@ -2,6 +2,7 @@
 package br.escola.bibliotec.controller.web;
 
 import br.escola.bibliotec.exception.RegraNegocioException;
+import br.escola.bibliotec.model.StatusEmprestimo;
 import br.escola.bibliotec.service.EmprestimoService;
 import br.escola.bibliotec.service.LeitorService;
 import br.escola.bibliotec.service.LivroService;
@@ -13,6 +14,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/emprestimos")
 public class EmprestimoController {
+    long countByLivroId(Long livroId) {
+        return 0;
+    }
 
     private final EmprestimoService emprestimoService;
     private final LivroService livroService;
@@ -30,6 +34,38 @@ public class EmprestimoController {
     @GetMapping
     public String listar(Model model) {
         model.addAttribute("emprestimos", emprestimoService.listarTodos());
+        model.addAttribute("titulo", "Empréstimos");
+        model.addAttribute("filtroAtual", "TODOS");
+        return "emprestimos/lista";
+    }
+
+    @GetMapping("/atrasados")
+    public String atrasados(Model model) {
+        model.addAttribute("emprestimos", emprestimoService.listarAtrasados());
+        model.addAttribute("titulo", "Empréstimos atrasados");
+        model.addAttribute("filtroAtual", "ATRASADOS");
+        return "emprestimos/lista";
+    }
+
+    @GetMapping("/ativos")
+    public String ativos(Model model) {
+        model.addAttribute(
+                "emprestimos",
+                emprestimoService.listarPorStatus(StatusEmprestimo.ATIVO)
+        );
+        model.addAttribute("titulo", "Empréstimos ativos");
+        model.addAttribute("filtroAtual", "ATIVO");
+        return "emprestimos/lista";
+    }
+
+    @GetMapping("/devolvidos")
+    public String devolvidos(Model model) {
+        model.addAttribute(
+                "emprestimos",
+                emprestimoService.listarPorStatus(StatusEmprestimo.DEVOLVIDO)
+        );
+        model.addAttribute("titulo", "Empréstimos devolvidos");
+        model.addAttribute("filtroAtual", "DEVOLVIDO");
         return "emprestimos/lista";
     }
 

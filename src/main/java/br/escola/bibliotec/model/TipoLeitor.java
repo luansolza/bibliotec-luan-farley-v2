@@ -1,18 +1,18 @@
-
 package br.escola.bibliotec.model;
 
 public enum TipoLeitor {
 
     ALUNO("Aluno"),
-    PROFESSOR("Professor");
+    PROFESSOR("Professor"),
+    FUNCIONARIO("Funcionário");
 
-    private final String rotulo;
+    private final String descricao;
 
-    TipoLeitor(String rotulo) {
-        this.rotulo = rotulo;
+    TipoLeitor(String descricao) {
+        this.descricao = descricao;
     }
 
-    public String getRotulo() {
-        return rotulo;
+    public String getDescricao() {
+        return descricao;
     }
 }

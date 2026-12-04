@@ -1,26 +1,44 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: cabeca('Empréstimos')}">
-    <meta charset="UTF-8">
-    <title>Empréstimos</title>
-</head>
+
+<head th:replace="~{fragments/layout :: cabeca('Empréstimos')}"></head>
+
 <body>
 
 <nav th:replace="~{fragments/layout :: menu('emprestimos')}"></nav>
 
 <main class="container">
 
-    <h1>Empréstimos</h1>
+    <h1 th:text="${titulo}">Empréstimos</h1>
 
     <p th:if="${mensagem}" th:text="${mensagem}" style="color: green;"></p>
     <p th:if="${erro}" th:text="${erro}" style="color: red;"></p>
 
-    <a th:href="@{/emprestimos/novo}">Novo Empréstimo</a>
+    <p class="barra">
+        <a class="botao" th:href="@{/emprestimos/novo}">
+            Novo empréstimo
+        </a>
 
-    <br><br>
+        <a class="botao botao-secundario" th:href="@{/emprestimos}">
+            Todos
+        </a>
+
+        <a class="botao botao-secundario" th:href="@{/emprestimos/ativos}">
+            Ativos
+        </a>
+
+        <a class="botao botao-secundario" th:href="@{/emprestimos/atrasados}">
+            Atrasados
+        </a>
+
+        <a class="botao botao-secundario" th:href="@{/emprestimos/devolvidos}">
+            Devolvidos
+        </a>
+    </p>
 
     <table border="1">
+
         <thead>
         <tr>
             <th>Livro</th>
@@ -34,20 +52,31 @@
         </thead>
 
         <tbody>
-        <tr th:each="e : ${emprestimos}">
+
+        <tr th:each="e : ${emprestimos}"
+            th:classappend="${e.atrasado} ? 'linha-atrasada' : ''">
+
             <td th:text="${e.livro.titulo}"></td>
+
             <td th:text="${e.leitor.nome}"></td>
+
             <td th:text="${#temporals.format(e.dataEmprestimo, 'dd/MM/yyyy')}"></td>
+
             <td th:text="${#temporals.format(e.dataPrevistaDevolucao, 'dd/MM/yyyy')}"></td>
 
-            <td th:text="${e.dataDevolucao != null ? #temporals.format(e.dataDevolucao, 'dd/MM/yyyy') : '—'}"></td>
+            <td th:text="${e.dataDevolucao != null
+                ? #temporals.format(e.dataDevolucao, 'dd/MM/yyyy')
+                : '—'}"></td>
 
-            <td th:text="${e.status.rotulo}"></td>
+            <td th:text="${e.atrasado ? 'Atrasado' : e.status.rotulo}">
+                Ativo
+            </td>
 
             <td>
                 <form th:if="${e.status.name() == 'ATIVO'}"
                       th:action="@{/emprestimos/{id}/devolver(id=${e.id})}"
                       method="post">
+
                     <button type="submit">Devolver</button>
                 </form>
 
@@ -55,12 +84,15 @@
                     Já devolvido
                 </span>
             </td>
+
         </tr>
 
         <tr th:if="${#lists.isEmpty(emprestimos)}">
-            <td colspan="7">Nenhum empréstimo registrado.</td>
+            <td colspan="7">Nenhum empréstimo encontrado.</td>
         </tr>
+
         </tbody>
+
     </table>
 
 </main>

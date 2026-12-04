@@ -1,7 +1,9 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
 <head th:replace="~{fragments/layout :: cabeca('Cadastro de Leitores')}"></head>
+
 <body>
 
 <header>
@@ -12,6 +14,7 @@
 <nav th:replace="~{fragments/layout :: menu('leitores')}"></nav>
 
 <main class="container">
+
     <h2 th:text="${leitor.id == null ? 'Novo leitor' : 'Editar leitor'}">
         Novo leitor
     </h2>
@@ -21,35 +24,47 @@
         <input type="hidden" th:field="*{id}">
 
         <label for="nome">Nome:</label>
-        <input type="text" id="nome" th:field="*{nome}"
+        <input type="text"
+               id="nome"
+               th:field="*{nome}"
                th:errorclass="campo-erro">
         <small th:errors="*{nome}"></small>
 
         <label for="matricula">Matrícula:</label>
-        <input type="text" id="matricula" th:field="*{matricula}"
+        <input type="text"
+               id="matricula"
+               th:field="*{matricula}"
                th:errorclass="campo-erro">
         <small th:errors="*{matricula}"></small>
 
         <label for="email">E-mail (opcional):</label>
-        <input type="email" id="email" th:field="*{email}"
+        <input type="email"
+               id="email"
+               th:field="*{email}"
                th:errorclass="campo-erro">
         <small th:errors="*{email}"></small>
 
         <label for="tipo">Tipo de leitor:</label>
-        <select id="tipo" th:field="*{tipo}"
+        <select id="tipo"
+                th:field="*{tipo}"
                 th:errorclass="campo-erro">
+
             <option value="">Selecione</option>
+
             <option th:each="tipo : ${tipos}"
                     th:value="${tipo}"
-                    th:text="${tipo.rotulo}">
+                    th:text="${tipo.descricao}">
             </option>
+
         </select>
         <small th:errors="*{tipo}"></small>
 
         <button type="submit">Salvar leitor</button>
+
         <a th:href="@{/leitores}">Cancelar</a>
 
     </form>
+
 </main>
 
 </body>

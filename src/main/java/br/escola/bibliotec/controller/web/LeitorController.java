@@ -38,10 +38,26 @@ public class LeitorController {
         return "leitores/form";
     }
 
+    @GetMapping("/{id}/editar")
+    public String editar(@PathVariable("id") Long id, Model model) {
+
+        Leitor leitor = leitorService.buscarPorId(id)
+                .orElse(null);
+
+        if (leitor == null) {
+            return "redirect:/leitores";
+        }
+
+        model.addAttribute("leitor", leitor);
+
+        return "leitores/form";
+    }
+
     @PostMapping
     public String salvar(
             @Valid @ModelAttribute("leitor") Leitor leitor,
             BindingResult resultado,
+            Model model,
             RedirectAttributes redirectAttributes) {
 
         if (leitorService.matriculaJaExiste(leitor)) {
@@ -53,6 +69,7 @@ public class LeitorController {
         }
 
         if (resultado.hasErrors()) {
+            model.addAttribute("tipos", TipoLeitor.values());
             return "leitores/form";
         }
 
@@ -66,20 +83,9 @@ public class LeitorController {
         return "redirect:/leitores";
     }
 
-    @GetMapping("/{id}/editar")
-    public String editar(@PathVariable Long id, Model model) {
-        Leitor leitor = leitorService.buscarPorId(id)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Leitor não encontrado: " + id
-                ));
-
-        model.addAttribute("leitor", leitor);
-        return "leitores/form";
-    }
-
     @PostMapping("/excluir/{id}")
     public String excluir(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             RedirectAttributes redirectAttributes) {
 
         leitorService.excluir(id);
